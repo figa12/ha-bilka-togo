@@ -14,7 +14,11 @@ basket. Booking a pickup slot and paying stay in Bilka's own site.
 
 The integration serves its cards itself; no dashboard resource needs adding. They are in Danish
 or English, following Home Assistant's language; set `language: da` or `language: en` on a card
-to choose.
+to choose. The screenshots use made-up products and prices.
+
+### Shopping list card
+
+<img src="https://raw.githubusercontent.com/figa12/ha-bilka-togo/main/docs/images/shopping-list-card.png" width="600" alt="The shopping list card: fields for an item and an amount, suggestions to tap, and the list with a remove button on each row">
 
 ```yaml
 type: custom:bilka-shopping-list-card
@@ -52,13 +56,17 @@ cards:
     sections: [list]
 ```
 
+### Transfer card
+
+<img src="https://raw.githubusercontent.com/figa12/ha-bilka-togo/main/docs/images/transfer-card.png" width="320" alt="The transfer card on a phone: the basket total on top, and an open item showing products chosen before and search results with prices, offers and organic tags">
+
 ```yaml
 type: custom:bilka-transfer-card
 entity: todo.bilka_to_go_shopping_list
 checkout_url: https://www.bilkatogo.dk/kassen   # the default
 ```
 
-Transferring, for a phone: the basket on top (Tøm kurv, Til kassen), then the list. Tap an item
+Transferring, for a phone: the basket on top (*Empty basket*, *Checkout*), then the list. Tap an item
 for a count, the products chosen for it before and a search of Bilka; tapping a product moves
 it. Swipe an item left to delete it; long-press a previously chosen product to forget it.
 
