@@ -23,7 +23,6 @@
       "no_pickup_store": "Kontoen har ikke valgt en afhentningsbutik endnu. Vælg en på bilkatogo.dk først."
     },
     "abort": {
-      "already_configured": "Denne Bilka-konto er allerede sat op.",
       "reauth_successful": "Logget ind igen.",
       "wrong_account": "Den adgangskode loggede ind på en anden Bilka-konto."
     }
@@ -111,6 +110,9 @@
     },
     "bilka_unreachable": {
       "message": "Kunne ikke få forbindelse til Bilka To Go. Prøv igen om lidt."
+    },
+    "no_pickup_store": {
+      "message": "Bilka-kontoen har ingen afhentningsbutik. Vælg en på bilkatogo.dk først."
     }
   }
 }

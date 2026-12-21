@@ -28,7 +28,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 import homeassistant.helpers.config_validation as cv
 from homeassistant.util import dt as dt_util
 
-from .api import Basket, BilkaAuthError, BilkaError, Product
+from .api import Basket, BilkaAuthError, BilkaError, BilkaNoPickupStore, Product
 from .const import DOMAIN
 from .transfer import preference_order, suggested_count
 
@@ -68,6 +68,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
         chosen = {item.uid: data.memory.previously_chosen(item.name) for item in items}
         ids = sorted({pid for products in chosen.values() for pid in products})
         async with _bilka(hass, entry):
+            # A transfer starts here, so this is where a newly chosen pickup store is noticed.
+            await data.client.account()
             basket, products = await asyncio.gather(
                 data.client.basket(), data.client.products(ids)
             )
@@ -173,6 +175,10 @@ async def _bilka(hass: HomeAssistant, entry: BilkaConfigEntry) -> AsyncIterator[
     """Turn Bilka's failures into errors the card can show."""
     try:
         yield
+    except BilkaNoPickupStore as err:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN, translation_key="no_pickup_store"
+        ) from err
     except BilkaAuthError as err:
         entry.async_start_reauth(hass)
         raise HomeAssistantError(translation_domain=DOMAIN, translation_key="auth_failed") from err

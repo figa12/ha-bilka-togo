@@ -12,6 +12,7 @@ from custom_components.bilka_togo.api import (
     Basket,
     BasketLine,
     BilkaAuthError,
+    BilkaNoPickupStore,
     Multibuy,
     Product,
 )
@@ -198,6 +199,28 @@ async def test_a_refused_login_during_a_transfer_asks_to_sign_in_again(hass, bil
         await call(hass, "get_transfer")
     [flow] = hass.config_entries.flow.async_progress()
     assert flow["context"]["source"] == "reauth"
+
+
+async def test_a_transfer_notices_a_newly_chosen_pickup_store(hass, bilka) -> None:
+    """The client prices products for the store account() last read."""
+    asked = []
+    bilka.account.side_effect = lambda: asked.append("account")
+    products = bilka.products
+
+    async def priced(ids):
+        asked.append("products")
+        return await products(ids)
+
+    bilka.products = priced
+    await call(hass, "get_transfer")
+    assert asked == ["account", "products"]
+
+
+async def test_a_transfer_without_a_pickup_store_says_so(hass, bilka) -> None:
+    bilka.account.side_effect = BilkaNoPickupStore("none")
+    with pytest.raises(HomeAssistantError) as raised:
+        await call(hass, "get_transfer")
+    assert raised.value.translation_key == "no_pickup_store"
 
 
 async def test_moving_an_item_already_gone_is_refused(hass, bilka) -> None:
