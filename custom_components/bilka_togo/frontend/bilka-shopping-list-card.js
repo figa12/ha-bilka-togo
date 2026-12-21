@@ -48,6 +48,12 @@ const TEXT = {
   },
 };
 
+// The card's `language` option if it is set, otherwise the language Home Assistant is shown in.
+const languageOf = (config, hass) => {
+  if (Object.hasOwn(TEXT, config.language ?? "")) return config.language;
+  return /^da\b/.test(hass?.language ?? "") ? "da" : "en";
+};
+
 // Thrown errors become Home Assistant's normal card error, so a typo cannot silently hide a part.
 function parseSections(sections) {
   if (sections === undefined) return new Set(SECTIONS);
@@ -85,15 +91,14 @@ class BilkaShoppingListCard extends HTMLElement {
       entity: DEFAULT_ENTITY,
       // Open the keyboard when the card's pop-up opens (Bubble Card hash), or on load if true.
       autofocus_hash: null,
-      language: "da",
       ...config,
     };
     this._sections = sections;
-    this._t = TEXT[this._config.language] || TEXT.da;
     // Home Assistant can call this again on a card already on the page: keep what it has loaded.
     this._items ??= [];
     this._known ??= [];
     if (!this.shadowRoot) this._build();
+    this._setLanguage();
     this._showSections();
   }
 
@@ -106,6 +111,7 @@ class BilkaShoppingListCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
+    if (this._config) this._setLanguage();
     if (first) {
       this._subscribe();
       this._loadKnown();
@@ -224,11 +230,6 @@ class BilkaShoppingListCard extends HTMLElement {
     this._name = $("name");
     this._amount = $("amount");
     this._addButton = $("add");
-    this._name.placeholder = this._t.name;
-    this._amount.placeholder = this._t.amount;
-    this._addButton.textContent = this._t.add;
-    $("empty").textContent = this._t.empty;
-    $("undo-button").textContent = this._t.undo;
 
     root.querySelector("form").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -239,6 +240,17 @@ class BilkaShoppingListCard extends HTMLElement {
       this._renderChips();
     });
     $("undo-button").addEventListener("click", () => this._undo());
+  }
+
+  _setLanguage() {
+    const text = TEXT[languageOf(this._config, this._hass)];
+    if (this._t === text) return;
+    this._t = text;
+    this._name.placeholder = text.name;
+    this._amount.placeholder = text.amount;
+    this._addButton.textContent = text.add;
+    this.shadowRoot.getElementById("empty").textContent = text.empty;
+    this.shadowRoot.getElementById("undo-button").textContent = text.undo;
     this._renderList();
   }
 
@@ -506,9 +518,25 @@ class BilkaShoppingListCardEditor extends HTMLElement {
   setConfig(config) {
     this._sections = parseSections(config.sections);
     this._config = config;
-    const language = TEXT[config.language] ? config.language : "da";
-    if (!this.shadowRoot || this._language !== language) this._build(language);
+    this._setLanguage();
     this._show();
+  }
+
+  get hass() {
+    return this._hass;
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._config && this._setLanguage()) this._show();
+  }
+
+  /** Build the labels again if the language changed; returns whether it did. */
+  _setLanguage() {
+    const language = languageOf(this._config, this._hass);
+    if (this._language === language) return false;
+    this._build(language);
+    return true;
   }
 
   _build(language) {

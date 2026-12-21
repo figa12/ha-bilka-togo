@@ -2,14 +2,14 @@
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 
-const SOURCE = readFileSync(
-  new URL("../../custom_components/bilka_togo/frontend/bilka-shopping-list-card.js", import.meta.url),
-  "utf8",
+const SOURCES = ["bilka-shopping-list-card", "bilka-transfer-card"].map((card) =>
+  readFileSync(new URL(`../../custom_components/bilka_togo/frontend/${card}.js`, import.meta.url), "utf8"),
 );
 
 /** The parts of Home Assistant the card talks to, keeping a shopping list in memory. */
-export function standInHass({ items = [], known = [] } = {}) {
+export function standInHass({ items = [], known = [], language = "da" } = {}) {
   const hass = {
+    language,
     items: items.map((summary, index) => ({ uid: `uid-${index}`, summary, status: "needs_action" })),
     calls: [],
     live: [],
@@ -57,7 +57,7 @@ export async function loadPage(t) {
     url: "http://homeassistant.local/",
   });
   t.after(() => dom.window.close());
-  dom.window.eval(SOURCE);
+  for (const source of SOURCES) dom.window.eval(source);
   dom.window.eval('customElements.define("home-assistant", class extends HTMLElement {})');
   await dom.window.customElements.whenDefined("bilka-shopping-list-card");
   return dom.window;
@@ -131,7 +131,7 @@ export class Card {
 
 /** The card's editor, as Home Assistant opens it: what is ticked, and what it saves. */
 export class Editor {
-  constructor(window, config) {
+  constructor(window, config, hass = { language: "da" }) {
     this.window = window;
     const Card = window.customElements.get("bilka-shopping-list-card");
     this.element = Card.getConfigElement();
@@ -144,6 +144,7 @@ export class Editor {
       this.element.setConfig(event.detail.config);
     });
     this.element.setConfig(config);
+    this.element.hass = hass;
     window.document.body.append(this.element);
   }
 
