@@ -1,17 +1,25 @@
 {
   "domain": "bilka_togo",
   "name": "Bilka To Go",
+  "categories": [
+    "productivity_information.shopping_groceries"
+  ],
   "codeowners": [
     "@figa12"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [
     "frontend",
     "http"
   ],
   "documentation": "https://github.com/figa12/ha-bilka-togo",
+  "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/figa12/ha-bilka-togo/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "single_config_entry": true,
+  "version": "0.4.0"
 }

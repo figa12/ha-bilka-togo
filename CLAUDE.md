@@ -18,6 +18,8 @@ committed.
   "Missing jwt_token".
 - A dropped or missing session does not fail. Bilka answers as the anonymous user
   (`uid: -1`) with a normal 200, so always check `uid`.
+- Not every failed sign-in is a wrong password: Gigya's 403048 (rate limit), 403120 (locked for a
+  while) and 5xxxxx codes are temporary, and must not start a reauth.
 - `ChangeLineCount`'s `count` sets the quantity; it does not add. Adding means reading the
   basket first.
 - The basket always holds a "Pakkeservice" service line (the packing choice). Never touch it,
@@ -27,6 +29,10 @@ committed.
 - The search index returns only `objectID` unless the fields are named in
   `attributesToRetrieve`.
 - Bilka's "Økologisk" tag is missing from some organic products. Also check the name and brand.
+
+## Texts
+
+Custom integrations ship no `strings.json`: edit `translations/en.json` and `da.json` together.
 
 ## Tests
 

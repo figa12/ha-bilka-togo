@@ -10,7 +10,9 @@ basket. Booking a pickup slot and paying stay in Bilka's own site.
 
 ## Cards
 
-The integration serves its cards itself; no dashboard resource needs adding.
+The integration serves its cards itself; no dashboard resource needs adding. They are in Danish
+or English, following Home Assistant's language; set `language: da` or `language: en` on a card
+to choose.
 
 ```yaml
 type: custom:bilka-shopping-list-card
@@ -60,18 +62,20 @@ it. Swipe an item left to delete it; long-press a previously chosen product to f
 
 ## Install
 
-1. In HACS, open the menu → *Custom repositories*, add `https://github.com/figa12/ha-bilka-togo`
-   with the type *Integration*, then download **Bilka To Go**.
+1. In *Settings → Marketplace*, choose *Add from link*, add
+   `https://github.com/figa12/ha-bilka-togo` as an integration, then install **Bilka To Go**.
+   (Before Home Assistant 2026.11: HACS → *Custom repositories*.)
 2. Restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Bilka To Go*, and sign in with the
    household's Bilka To Go account. The account must have a pickup store chosen on
-   bilkatogo.dk.
+   bilkatogo.dk. One account can be set up.
 
 ## Unofficial
 
-Bilka publishes no API. This integration uses the same endpoints bilkatogo.dk's own website
-uses, so Bilka can change or break them at any time. It signs in as your own Bilka account and
-only touches your basket. It never books a slot, checks out or pays.
+This project is not made, endorsed or supported by Bilka or Salling Group. Bilka publishes no
+API. This integration uses the same endpoints bilkatogo.dk's own website uses, so Bilka can
+change or break them at any time. It signs in as your own Bilka account and only touches your
+basket. It never books a slot, checks out or pays.
 
 The keys in `api.py` are the public ones Bilka embeds in its website. Your Bilka email and
 password are entered in Home Assistant and are never stored in this repository.
@@ -94,3 +98,7 @@ npm test
 ```
 
 That version of the test harness pins Home Assistant 2026.9.2, the version the household runs.
+
+## Licence
+
+[MIT](LICENSE)
