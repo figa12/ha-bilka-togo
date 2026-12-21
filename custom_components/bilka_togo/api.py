@@ -39,6 +39,10 @@ JWT_HEADER = "jwt_token"
 # transfer never runs into an expiring session halfway through.
 SESSION_LIFETIME = 23 * 3600
 TIMEOUT = aiohttp.ClientTimeout(total=30)
+# Gigya answers these when it cannot say whether the password is right: too many requests, and
+# an account locked for a while. Its own server errors are 500000 and up.
+GIGYA_TEMPORARY = {403048, 403120}
+GIGYA_SERVER_ERROR = 500000
 
 # The index returns only objectID unless the fields are named.
 ALGOLIA_FIELDS = json.dumps(
@@ -210,6 +214,8 @@ class BilkaClient:
             headers={JWT_HEADER: jwt},
             timeout=TIMEOUT,
         ) as response:
+            if response.status >= 500:
+                raise BilkaError(f"LoginJWT answered {response.status}")
             body = await _json(response)
         if response.status != 200 or not _signed_in(body):
             raise BilkaAuthError(f"Bilka refused the session: {body.get('msg')!r}")
@@ -304,11 +310,15 @@ class BilkaClient:
             data={"apiKey": GIGYA_API_KEY, **data},
             timeout=TIMEOUT,
         ) as response:
+            if response.status >= 500:
+                raise BilkaError(f"{method} answered {response.status}")
             body = await _json(response)
-        if body.get("errorCode") != 0:
-            raise BilkaAuthError(
-                f"{method} failed: {body.get('errorMessage') or body.get('errorCode')}"
-            )
+        code = body.get("errorCode")
+        if code != 0:
+            message = f"{method} failed: {body.get('errorMessage') or code}"
+            if not isinstance(code, int) or code in GIGYA_TEMPORARY or code >= GIGYA_SERVER_ERROR:
+                raise BilkaError(message)
+            raise BilkaAuthError(message)
         return body
 
     async def _algolia(self, params: dict[str, Any]) -> list[dict[str, Any]]:

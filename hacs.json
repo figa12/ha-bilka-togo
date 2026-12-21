@@ -1,5 +1,5 @@
 {
   "name": "Bilka To Go",
-  "homeassistant": "2026.9.0",
-  "render_readme": true
+  "country": "DK",
+  "homeassistant": "2026.9.0"
 }

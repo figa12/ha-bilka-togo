@@ -88,6 +88,12 @@ const TEXT = {
   },
 };
 
+// The card's `language` option if it is set, otherwise the language Home Assistant is shown in.
+const languageOf = (config, hass) => {
+  if (Object.hasOwn(TEXT, config.language ?? "")) return config.language;
+  return /^da\b/.test(hass?.language ?? "") ? "da" : "en";
+};
+
 const sameItem = (a, b) =>
   a.split(/\s+/).join(" ").trim().toLowerCase() === b.split(/\s+/).join(" ").trim().toLowerCase();
 
@@ -112,10 +118,9 @@ class BilkaTransferCard extends HTMLElement {
     this._config = {
       entity: "todo.bilka_to_go_shopping_list",
       checkout_url: "https://www.bilkatogo.dk/kassen",
-      language: "da",
       ...config,
     };
-    this._t = TEXT[this._config.language] || TEXT.da;
+    this._t = TEXT[languageOf(this._config, this._hass)];
     this._transfer = null; // get_transfer's answer
     this._listItems = null; // the to-do list as last seen, to notice changes
     this._open = null; // uid of the item that is open
@@ -138,6 +143,10 @@ class BilkaTransferCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
+    if (this._config && this._t !== TEXT[languageOf(this._config, hass)]) {
+      this._t = TEXT[languageOf(this._config, hass)];
+      this._render();
+    }
     if (first) this._subscribe();
   }
 

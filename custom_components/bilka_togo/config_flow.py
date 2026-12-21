@@ -45,7 +45,6 @@ class BilkaConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             if account:
                 await self.async_set_unique_id(account.user_id)
-                self._abort_if_unique_id_configured()
                 return self.async_create_entry(
                     title=f"Bilka To Go ({account.store_name})", data=user_input
                 )

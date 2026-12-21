@@ -23,7 +23,6 @@
       "no_pickup_store": "The account has no pickup store yet. Choose one on bilkatogo.dk first."
     },
     "abort": {
-      "already_configured": "This Bilka account is already set up.",
       "reauth_successful": "Signed in again.",
       "wrong_account": "That password signed in to a different Bilka account."
     }
@@ -111,6 +110,9 @@
     },
     "bilka_unreachable": {
       "message": "Could not reach Bilka To Go. Try again in a moment."
+    },
+    "no_pickup_store": {
+      "message": "The Bilka account has no pickup store. Choose one on bilkatogo.dk first."
     }
   }
 }

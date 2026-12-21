@@ -204,6 +204,23 @@ async def test_refused_password_raises(client, session):
         await client.login()
 
 
+@pytest.mark.parametrize("code", [403048, 403120, 500001, 504002])
+async def test_a_temporary_login_failure_is_not_a_refused_password(client, session, code):
+    session.answer("POST", "accounts.login$", {"errorCode": code, "errorMessage": "Later"})
+    with pytest.raises(BilkaError) as raised:
+        await client.login()
+    assert not isinstance(raised.value, BilkaAuthError)
+
+
+@pytest.mark.parametrize("path", ["accounts.login$", "/auth/LoginJWT$"])
+async def test_a_server_error_while_signing_in_is_not_a_refused_password(client, session, path):
+    session.answer("POST", path, {}, status=503)
+    sign_in(session)
+    with pytest.raises(BilkaError) as raised:
+        await client.login()
+    assert not isinstance(raised.value, BilkaAuthError)
+
+
 async def test_refused_session_raises(client, session):
     sign_in(session, refused=True)
     with pytest.raises(BilkaAuthError):

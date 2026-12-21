@@ -76,12 +76,12 @@ async def test_a_failed_sign_in_shows_why_and_can_be_retried(
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
-async def test_the_same_account_cannot_be_added_twice(hass: HomeAssistant, client) -> None:
-    MockConfigEntry(domain=DOMAIN, unique_id="100001", data=LOGIN).add_to_hass(hass)
+async def test_only_one_account_can_be_added(hass: HomeAssistant, client) -> None:
+    """The actions name no account, so a second one would move items into the wrong basket."""
+    MockConfigEntry(domain=DOMAIN, unique_id="999", data=LOGIN).add_to_hass(hass)
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], LOGIN)
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
+    assert result["reason"] == "single_instance_allowed"
 
 
 async def test_setup_learns_the_store_and_unloads(hass: HomeAssistant, client) -> None:
